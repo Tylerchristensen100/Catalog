@@ -1,4 +1,4 @@
-FROM golang:1.24.1 AS go-build
+FROM golang:1.27.5 AS go-build
 
 WORKDIR /app
 COPY go.mod go.sum ./

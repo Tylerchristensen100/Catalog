@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: app/go.mod
+      - run: go build ./...
+  admin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Assemble like the Dockerfile (admin + core)
+        run: |
+          mkdir /tmp/build && cp -r admin/. /tmp/build/ && cp -r core /tmp/build/core
+      - run: npm install
+        working-directory: /tmp/build
+      - run: npm run build
+        working-directory: /tmp/build
